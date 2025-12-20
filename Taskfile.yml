@@ -1,9 +1,15 @@
 version: '3'
+output: prefixed
 tasks:
   build:
     cmds:
       - go build -o ./bin/solve-permissions ./...
     desc: Build the binary
+
+  tidy:
+    cmds:
+      - go mod tidy
+    desc: Run go mod tidy
 
   fmt:
     cmds:

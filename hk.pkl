@@ -1,0 +1,50 @@
+amends "package://github.com/jdx/hk/releases/download/v1.28.0/hk@1.28.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v1.28.0/hk@1.28.0#/Builtins.pkl"
+
+local linters = new Mapping<String, Step> {
+  ["gomod_tidy"] {
+    workspace_indicator = "go.mod"
+    // assists "check_first" method because this will return a patch to stdout that hk can simply apply
+    // without needing to actually run a "fix" step
+    check_diff = "cd {{workspace}} && go mod tidy -diff"
+  }
+
+  ["golangci_lint"] = Builtins.golangci_lint
+
+  // define a custom linter
+  ["pkl"] {
+    glob = "*.pkl"
+    check = "pkl eval {{files}} >/dev/null"
+  }
+
+  ["gofmt"] {
+    glob = "**/*.go"
+    workspace_indicator = "go.mod"
+    // generate a patch so hk can apply formatting without mutating during check
+    check_diff = "cd {{workspace}} && files=$(git ls-files '*.go'); if [ -n \"$files\" ]; then gofmt -d $files; fi"
+  }
+}
+
+
+hooks {
+  ["pre-commit"] {
+    fix = true    // automatically modify files with available linter fixes
+    stash = "git" // stashes unstaged changes while running fix steps
+    steps {
+      // run tidy first to keep modules in sync before other checks
+      ["gomod_tidy"] = linters["gomod_tidy"]
+      ["golangci_lint"] = linters["golangci_lint"]
+      ["pkl"] = linters["pkl"]
+      // format all Go sources at the end
+      ["gofmt"] = linters["gofmt"]
+    }
+  }
+  // "fix" and "check" are special steps for `hk fix` and `hk check` commands
+  ["fix"] {
+    fix = true
+    steps = linters
+  }
+  ["check"] {
+    steps = linters
+  }
+}
