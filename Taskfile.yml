@@ -1,0 +1,21 @@
+version: '3'
+tasks:
+  build:
+    cmds:
+      - go build -o ./bin/solve-permissions ./...
+    desc: Build the binary
+
+  fmt:
+    cmds:
+      - go fmt ./...
+    desc: Run go fmt
+
+  lint:
+    cmds:
+      - golangci-lint run
+    desc: Run golangci-lint
+
+  release:
+    cmds:
+      - goreleaser release --rm-dist
+    desc: Run goreleaser
