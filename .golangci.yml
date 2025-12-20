@@ -8,15 +8,22 @@ run:
   go: '1.25'
 
 linters:
+  # Start from a small, useful set suitable for a CLI utility. Add or remove later.
   enable:
-    - govet
-    - errcheck
-    - staticcheck
-    - ineffassign
-    - unused
-    - bodyclose
-    - lll
-    - gocyclo
+    - govet         # go vet checks
+    - staticcheck   # modern static checks (SAxxxx)
+    - errcheck      # find unchecked errors
+    - unused        # unused declarations
+    - ineffassign   # ineffectual assignments
+    - unconvert     # unnecessary conversions
+    - unparam       # unused parameters
+    - revive        # style/linting with configurable rules
+    - gocyclo       # complexity
+    - lll           # long lines
+    - misspell      # simple spelling mistakes
+    - gosec         # common security issues
+    - bodyclose     # ensure response bodies closed
+
 
 issues:
   new: true
@@ -29,13 +36,22 @@ issues:
         - errcheck
 
 linters-settings:
-  gofmt:
-    simplify: true
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+  gocyclo:
+    min-complexity: 15
+  lll:
+    line-length: 140
+  misspell:
+    locale: US
+  revive:
+    enable-default-rules: true
+    severity: warning
   goimports:
     local-prefixes: github.com/xc5
-  errcheck:
-    ignore:
-      - fmt.Fprintf
+  gofmt:
+    simplify: true
 
 formatters:
   enable:
