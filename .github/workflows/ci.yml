@@ -3,19 +3,33 @@ name: CI
 on:
   push:
     branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
 
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Set up Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v6
         with:
-          go-version: '1.20'
-      - name: Install golangci-lint
-        run: curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v1.59.0
-      - name: Run go fmt
-        run: go fmt ./...
+          go-version: '1.25'
+      - name: Run go fmt (check)
+        run: |
+          fmt_output=$(gofmt -l . || true)
+          if [ -n "$fmt_output" ]; then
+            echo "gofmt found unformatted files:" >&2
+            echo "$fmt_output" >&2
+            exit 1
+          fi
       - name: Run golangci-lint
-        run: $(go env GOPATH)/bin/golangci-lint run
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.6
+          args: --timeout=5m
+          # verify: true # default is true, uncomment to disable validation
+

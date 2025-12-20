@@ -1,5 +1,11 @@
+version: "2"
+
 run:
+  timeout: 5m
+  modules-download-mode: readonly
+  relative-path-mode: gomod
   tests: false
+  go: '1.25'
 
 linters:
   enable:
@@ -7,5 +13,45 @@ linters:
     - errcheck
     - staticcheck
     - gofmt
+    - goimports
     - gosimple
+    - ineffassign
+    - deadcode
     - unused
+    - typecheck
+    - structcheck
+    - varcheck
+    - bodyclose
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-use-default: false
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - errcheck
+
+linters-settings:
+  gofmt:
+    simplify: true
+  goimports:
+    local-prefixes: github.com/xc5
+  errcheck:
+    ignore:
+      - fmt.Fprintf
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+
+issues:
+  new: true
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-use-default: false
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - errcheck
